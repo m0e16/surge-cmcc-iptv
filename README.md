@@ -1,6 +1,22 @@
-# Surge — 广西移动 IPTV 分流脚本
+# Surge — 广西移动 IPTV 分流
 
-APTV「移动 IPTV」的播放源只允许广西移动出口。这两个脚本让 Surge 在直连出口可用时直连，否则经家里的移动宽带（`🏡 3005`）转发。
+APTV「移动 IPTV」的播放源只允许广西移动出口。这个模块让 Surge 在直连出口可用时直连，否则经家里的移动宽带（`🏡 3005`）转发。
+
+## 安装
+
+在 Surge 的「模块」中安装：
+
+```
+https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/cmcc-iptv.sgmodule
+```
+
+或直接点下面的链接安装：
+
+```
+surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fm0e16%2Fsurge-cmcc-iptv%2Fmain%2Fcmcc-iptv.sgmodule
+```
+
+模块包含 `[Script]` 和 `[Rule]`，会自动插到规则列表顶部；**不需要修改主配置里的 `[Script]` / `[Rule]`**。模块使用 `🏡 3005` 策略，要求当前配置中已有同名策略。
 
 ## 原理
 
@@ -14,21 +30,10 @@ APTV「移动 IPTV」的播放源只允许广西移动出口。这两个脚本�
 - 且 `direct=false` 时匹配，规则行指向 `🏡 3005`
 - `direct=true` 时不匹配，落到后面的 `DOMAIN-SUFFIX` / `IP-CIDR` 直连规则
 
-## Surge 配置
-
-```ini
-[Script]
-cmcc-iptv-probe-check = type=cron,cronexp="*/15 * * * *",script-path=https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/scripts/cmcc-iptv-probe.js,engine=jsc,timeout=15,wake-system=true
-cmcc-iptv-probe-network = type=event,event-name=network-changed,script-path=https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/scripts/cmcc-iptv-probe.js,engine=jsc,timeout=15
-cmcc-iptv-probe-engine = type=event,event-name=engine-started,script-path=https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/scripts/cmcc-iptv-probe.js,engine=jsc,timeout=15
-cmcc-iptv-rule-proxy = type=rule,script-path=https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/scripts/cmcc-iptv-rule.js,engine=jsc,argument=proxy,timeout=3
-
-[Rule]
-# 放在 domestic.conf（DOMAIN-SUFFIX,chinamobile.com,DIRECT）之前
-SCRIPT,cmcc-iptv-rule-proxy,🏡 3005
-DOMAIN-SUFFIX,gx.chinamobile.com,DIRECT
-IP-CIDR,39.135.34.0/23,DIRECT,no-resolve
-IP-CIDR6,2409:8087:5c21:104::/64,DIRECT,no-resolve
-```
-
 `cmcc-iptv-probe.js` 里的 `TEST_URL` 使用第一个频道，频道地址变化时替换它即可。
+
+## 文件
+
+- `cmcc-iptv.sgmodule` — 模块本体（脚本 + 规则）
+- `scripts/cmcc-iptv-probe.js` — 直连探测
+- `scripts/cmcc-iptv-rule.js` — SCRIPT 规则脚本
