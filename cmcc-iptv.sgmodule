@@ -1,0 +1,18 @@
+#!name=广西移动 IPTV 分流
+#!desc=APTV「移动 IPTV」：直连出口能播放时直连，否则经家里的移动宽带（🏡 3005）。包含探测脚本与 SCRIPT 规则。
+#!system=ios
+#!version=1.0
+#!author=m0e16
+#!homepage=https://github.com/m0e16/surge-cmcc-iptv
+
+[Script]
+cmcc-iptv-probe-check = type=cron,cronexp="*/15 * * * *",script-path=https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/scripts/cmcc-iptv-probe.js,engine=jsc,timeout=15,wake-system=true
+cmcc-iptv-probe-network = type=event,event-name=network-changed,script-path=https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/scripts/cmcc-iptv-probe.js,engine=jsc,timeout=15
+cmcc-iptv-probe-engine = type=event,event-name=engine-started,script-path=https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/scripts/cmcc-iptv-probe.js,engine=jsc,timeout=15
+cmcc-iptv-rule-proxy = type=rule,script-path=https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/scripts/cmcc-iptv-rule.js,engine=jsc,argument=proxy,timeout=3
+
+[Rule]
+SCRIPT,cmcc-iptv-rule-proxy,🏡 3005
+DOMAIN-SUFFIX,gx.chinamobile.com,DIRECT
+IP-CIDR,39.135.34.0/23,DIRECT,no-resolve
+IP-CIDR6,2409:8087:5c21:104::/64,DIRECT,no-resolve
