@@ -1,39 +1,12 @@
-# Surge — 广西移动 IPTV 分流
+# 广西移动 IPTV 分流 · Surge iOS
 
-APTV「移动 IPTV」的播放源只允许广西移动出口。这个模块让 Surge 在直连出口可用时直连，否则经家里的移动宽带（`🏡 3005`）转发。
+[模块地址](https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/cmcc-iptv.sgmodule) · 在 Surge 模块中安装，或更新已有模块。需要启用脚本并在主配置中定义 `🏡 3005`，不用重复添加规则。
 
-## 安装
+## v2：请求时判断
 
-在 Surge 的「模块」中安装：
+- 先用 Surge 原生规则筛选 `cdnrrs.gx.chinamobile.com`、`39.135.34.0/23`、`2409:8087:5c21:104::/64`。AND 短路，其他请求不执行 JS。整个目标网段都会匹配，不限播放器。
+- 首次匹配时，用 DIRECT 向一个代表频道发 HEAD，跟随重定向，不下载视频。只接受 HTTP 200 且类型为 MPEGURL。超时设置为 2 秒，失败走家里的移动宽带。此检查不保证所有频道和切片可播。
+- 网络标识和结果缓存 30 分钟。网络接口、地址或可见 Wi-Fi 信息变化后，下次匹配重新判断。公网出口单独改变时可能等到缓存到期。探测期间的并发连接暂走 3005；缓存读写不是原子锁。
+- 不设 cron、唤醒或网络事件。只有匹配 IPTV 的新连接才会读缓存；没有观看时不会定时探测。更换频道地址或 CDN 网段时需相应更新脚本或模块。
 
-```
-https://raw.githubusercontent.com/m0e16/surge-cmcc-iptv/main/cmcc-iptv.sgmodule
-```
-
-或直接点下面的链接安装：
-
-```
-surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fm0e16%2Fsurge-cmcc-iptv%2Fmain%2Fcmcc-iptv.sgmodule
-```
-
-模块包含 `[Script]` 和 `[Rule]`，会自动插到规则列表顶部；**不需要修改主配置里的 `[Script]` / `[Rule]`**。模块使用 `🏡 3005` 策略，要求当前配置中已有同名策略。
-
-## 原理
-
-`cmcc-iptv-probe.js` 定时/切网时通过 `DIRECT` 探测一个移动 IPTV 源地址：
-- 2xx/3xx：当前直连可用，`direct=true`
-- 超时/403：当前直连不可用，`direct=false`
-- 结果写入 `$persistentStore` 键 `cmcc_iptv_direct_ok`
-
-`cmcc-iptv-rule.js` 是 Surge `SCRIPT` 规则脚本：
-- 目标命中 `*.gx.chinamobile.com`、`39.135.34.0/23`、`2409:8087:5c21:104::/64`
-- 且 `direct=false` 时匹配，规则行指向 `🏡 3005`
-- `direct=true` 时不匹配，落到后面的 `DOMAIN-SUFFIX` / `IP-CIDR` 直连规则
-
-`cmcc-iptv-probe.js` 里的 `TEST_URL` 使用第一个频道，频道地址变化时替换它即可。
-
-## 文件
-
-- `cmcc-iptv.sgmodule` — 模块本体（脚本 + 规则）
-- `scripts/cmcc-iptv-probe.js` — 直连探测
-- `scripts/cmcc-iptv-rule.js` — SCRIPT 规则脚本
+v1 的两个脚本仅用于兼容尚未更新模块的设备，v2 不加载它们。
