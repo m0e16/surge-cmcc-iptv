@@ -1,7 +1,7 @@
 #!name=广西移动 IPTV 分流
 #!desc=只在访问移动 IPTV 时按需探测。直连可用时直连，否则走 🏡 3005。无定时、无后台唤醒。
 #!system=ios
-#!version=2.0
+#!version=2.1
 #!author=m0e16
 #!homepage=https://github.com/m0e16/surge-cmcc-iptv
 
@@ -10,4 +10,6 @@ cmcc-iptv-direct-v2 = type=rule,script-path=https://raw.githubusercontent.com/m0
 
 [Rule]
 AND,((OR,((DOMAIN,cdnrrs.gx.chinamobile.com),(IP-CIDR,39.135.34.0/23,no-resolve),(IP-CIDR6,2409:8087:5c21:104::/64,no-resolve))),(SCRIPT,cmcc-iptv-direct-v2)),DIRECT
-OR,((DOMAIN,cdnrrs.gx.chinamobile.com),(IP-CIDR,39.135.34.0/23,no-resolve),(IP-CIDR6,2409:8087:5c21:104::/64,no-resolve)),"🏡 3005"
+DOMAIN,cdnrrs.gx.chinamobile.com,🏡 3005
+IP-CIDR,39.135.34.0/23,🏡 3005,no-resolve
+IP-CIDR6,2409:8087:5c21:104::/64,🏡 3005,no-resolve
